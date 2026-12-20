@@ -1,6 +1,6 @@
 // Service Worker: hält die App-Dateien offline bereit (Netz zuerst, sonst Cache)
-const CACHE = "reisekasse-v3";
-const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "reisekasse-v4";
+const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
