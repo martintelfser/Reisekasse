@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reisekasse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c81">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0c1622);--card:light-dark(#fff,#15222f);--ink:light-dark(#10202f,#e8eef5);--soft:light-dark(#5a6b7c,#9fb0c2);--line:light-dark(#dfe6ee,#24364a);--sea:light-dark(#0f4c81,#0a2f52);--accent:#ff6a3d;--accentInk:#2a0d00;--a:light-dark(#0f6fd1,#6fb1ff);--b:light-dark(#c2410c,#ffa274)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.muted{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{position:fixed;inset:0;z-index:50;background:var(--sea);color:#fff;display:grid;place-items:center;padding:24px;text-align:center}
+#login[hidden]{display:none}
+#login h1{font-size:40px;margin:0 0 8px;line-height:1.05}
+#login button{background:var(--accent);color:var(--accentInk);border:0;font-weight:800;min-height:52px;padding:0 24px;margin-top:20px}
+#loginMsg{min-height:1.4em;margin-top:12px;opacity:.9}
+</style>
+<div id="login"><div><h1>Reisekasse</h1><div>Ausgaben fair teilen</div><button id="loginBtn">Mit Google anmelden</button><div id="loginMsg"></div></div></div>
+
+<style>
+header{background:var(--sea);color:#fff;padding:18px 0 22px}
+.top{display:flex;gap:8px;align-items:center}
+.top select{flex:1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;font-weight:700}
+.top select option{color:#000}
+.top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.bal{margin-top:16px}
+.bal .big{font-size:34px;font-weight:800;line-height:1.1}
+.bal .sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stats div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:17px}
+.stats span{font-size:13px;opacity:.85}
+.settle{margin-top:14px;background:var(--accent);color:var(--accentInk);border:0;width:100%;font-weight:800}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <select id="tripSel" aria-label="Reise wählen"></select>
+   <button id="newTripBtn" aria-label="Neue Reise">+ Reise</button>
+   <button id="setBtn" aria-label="Namen ändern">Namen</button>
+  </div>
+  <div class="bal">
+   <div class="big" id="balBig">Alles ausgeglichen</div>
+   <div class="sub" id="balSub">Noch keine Ausgaben</div>
+  </div>
+  <div class="stats">
+   <div><b id="stTotal">0 €</b><span>Gesamt</span></div>
+   <div><b id="stA">0 €</b><span id="stAl">Anteil A</span></div>
+   <div><b id="stB">0 €</b><span id="stBl">Anteil B</span></div>
+  </div>
+  <button class="settle" id="settleBtn">Ausgleichen</button>
+ </div>
+</header>
+
+<style>
+.amt{display:flex;gap:8px;align-items:center}
+.amt input{font-size:28px;font-weight:800;min-height:56px}
+.amt span{font-size:28px;font-weight:800}
+.lbl{font-size:14px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.cats button{font-size:14px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:4px}
+.cats button[aria-pressed=true]{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
+.split{display:flex;gap:10px;align-items:center}
+.split input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--accent)}
+.split output{font-weight:800;min-width:9.5em;text-align:end;font-variant-numeric:tabular-nums;font-size:15px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{min-height:38px;font-size:14px;padding:0 10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.save{width:100%;margin-top:16px;background:var(--sea);color:#fff;border:0;font-weight:800;min-height:50px}
+.err{color:#d12d2d;font-size:14px;min-height:1.2em;margin-top:6px}
+</style>
+<div class="wrap">
+ <form class="card" id="form" autocomplete="off">
+  <h2 id="formTitle">Neue Ausgabe</h2>
+  <div class="amt"><input id="amount" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro"><span>€</span></div>
+  <div class="lbl">Wer hat bezahlt?</div>
+  <div class="seg" id="payerSeg"></div>
+  <div class="lbl">Kategorie</div>
+  <div class="cats" id="cats"></div>
+  <div class="row2" style="margin-top:12px">
+   <input id="note" placeholder="Notiz (optional)" aria-label="Notiz">
+   <input id="date" type="date" aria-label="Datum">
+  </div>
+  <div class="lbl">Aufteilung</div>
+  <div class="split"><input type="range" id="pct" min="0" max="100" step="5" value="50" aria-label="Anteil Person A in Prozent"><output id="pctOut"></output></div>
+  <div class="presets" id="presets"></div>
+  <div class="err" id="err"></div>
+  <button class="save" id="saveBtn" type="submit">Speichern</button>
+  <button type="button" id="cancelEdit" style="width:100%;margin-top:8px;display:none">Bearbeiten abbrechen</button>
+ </form>
+</div>
+
+<style>
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:7px}
+.bar b{font-variant-numeric:tabular-nums}
+</style>
+<div class="wrap">
+ <section class="card">
+  <h2>Ausgaben nach Kategorie</h2>
+  <div class="bars" id="bars"><div class="muted">Noch nichts eingetragen.</div></div>
+ </section>
+</div>
+
+<style>
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+.list .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .m{font-size:13px;color:var(--soft)}
+.list .r{text-align:end;font-variant-numeric:tabular-nums}
+.list .r b{display:block}
+.list .acts{display:flex;gap:4px;justify-content:flex-end;margin-top:2px}
+.list .acts button{min-height:32px;padding:0 8px;font-size:13px;border-radius:8px}
+.filter{display:flex;gap:8px;margin-bottom:8px}
+</style>
+<div class="wrap">
+ <section class="card">
+  <h2>Verlauf</h2>
+  <div class="filter"><select id="filterCat" aria-label="Nach Kategorie filtern"></select></div>
+  <ul class="list" id="list"></ul>
+  <div class="muted" id="emptyList">Trag oben eure erste Ausgabe ein.</div>
+ </section>
+ <p class="muted" id="syncNote" style="text-align:center;margin:8px 0 28px">Verbinde …</p>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;padding:18px;background:var(--card);color:var(--ink);width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+dialog .ok{background:var(--sea);color:#fff;border:0}
+dialog .danger{background:#c62828;color:#fff;border:0}
+</style>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="btns"><button value="cancel" type="submit">Abbrechen</button><button value="ok" id="dlgOk" class="ok" type="submit">OK</button></div></form></dialog>
+
+<script type="module">
+import {CFG} from "./config.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+{
+const CATS=[["Hotel","🏨"],["Flug","✈️"],["Fähre","⛴️"],["Taxi","🚕"],["Essen","🍽️"],["Wasser","💧"],["Parkplatz","🅿️"],["Mietauto","🚗"],["Eintritt","🎟️"],["Tanken","⛽"],["Maut","🛣️"],["Sonstiges","📦"]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n||0);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let db=null,names={a:"Martin",b:"Partnerin"},trips=[],exps=[],trip=null,payer=0,cat="Essen",editId=null;
+
+/* storage: Firebase Firestore (offline-fähig, synchronisiert) */
+const local={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const app=initializeApp(CFG),auth=getAuth(app);
+db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+/* Offline: Schreiben landet sofort im lokalen Cache und wird später hochgeladen */
+async function put(col,id,data){setDoc(doc(db,col,id),data).catch(()=>{$("syncNote").textContent="Speichern abgelehnt – keine Berechtigung."})}
+async function del(col,id){deleteDoc(doc(db,col,id)).catch(()=>{$("syncNote").textContent="Löschen abgelehnt – keine Berechtigung."})}
+const rows=s=>(s.docs||[]).map(d=>({...d.data(),id:d.id}));
+
+/* form */
+function drawForm(){
+ $("payerSeg").innerHTML=[names.a,names.b].map((n,i)=>`<button type="button" aria-pressed="${payer===i}" data-p="${i}">${esc(n)}</button>`).join("");
+ $("cats").innerHTML=CATS.map(([c,e])=>`<button type="button" aria-pressed="${cat===c}" data-c="${c}"><span aria-hidden="true">${e}</span>${c}</button>`).join("");
+ $("presets").innerHTML=[[50,"50 / 50"],[100,"Nur "+names.a],[0,"Nur "+names.b],[60,"60 / 40"],[40,"40 / 60"]].map(([v,t])=>`<button type="button" data-v="${v}">${esc(t)}</button>`).join("");
+ pctOut();
+}
+function pctOut(){const v=+$("pct").value;$("pctOut").textContent=`${names.a} ${v} % · ${names.b} ${100-v} %`}
+$("payerSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(b){payer=+b.dataset.p;drawForm()}};
+$("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawForm()}};
+$("presets").onclick=e=>{const b=e.target.closest("[data-v]");if(b){$("pct").value=b.dataset.v;pctOut()}};
+$("pct").oninput=pctOut;
+function resetForm(){editId=null;$("amount").value="";$("note").value="";$("date").value=today();$("pct").value=50;cat="Essen";payer=0;$("formTitle").textContent="Neue Ausgabe";$("saveBtn").textContent="Speichern";$("cancelEdit").style.display="none";$("err").textContent="";drawForm()}
+$("cancelEdit").onclick=resetForm;
+$("form").onsubmit=async e=>{
+ e.preventDefault();
+ const amt=Math.round(parseFloat($("amount").value.replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."))*100)/100;
+ if(!(amt>0)){$("err").textContent="Bitte einen Betrag eingeben.";return}
+ if(!trip){$("err").textContent="Bitte zuerst eine Reise anlegen.";return}
+ const old=editId&&exps.find(x=>x.id===editId);
+ const data={trip,kind:"exp",amt,payer,cat,note:$("note").value.trim().slice(0,80),date:$("date").value||today(),pct:+$("pct").value,created:old?.created||Date.now()};
+ $("saveBtn").disabled=true;
+ try{await put("expenses",editId||uid(),data);resetForm()}catch(x){$("err").textContent="Speichern fehlgeschlagen. Bitte erneut versuchen."}
+ $("saveBtn").disabled=false;
+};
+
+/* dialog */
+function ask(title,body,okText,danger){
+ return new Promise(res=>{const d=$("dlg");$("dlgTitle").textContent=title;$("dlgBody").innerHTML=body;$("dlgOk").textContent=okText;$("dlgOk").className=danger?"danger":"ok";d.onclose=()=>res(d.returnValue==="ok");d.returnValue="";d.showModal();d.querySelector("input")?.focus()});
+}
+
+/* trips & names */
+$("newTripBtn").onclick=async()=>{
+ if(!await ask("Neue Reise",`<input id="tripName" placeholder="z. B. Azoren 2027" aria-label="Name der Reise">`,"Anlegen"))return;
+ const n=$("tripName").value.trim().slice(0,40);if(!n)return;
+ const id=uid();trip=id;local.set("rk_trip",id);await put("trips",id,{name:n,created:Date.now()});render();
+};
+$("tripSel").onchange=e=>{trip=e.target.value;local.set("rk_trip",trip);render()};
+$("setBtn").onclick=async()=>{
+ if(!await ask("Namen",`<div class="lbl">Person A</div><input id="nA" value="${esc(names.a)}"><div class="lbl">Person B</div><input id="nB" value="${esc(names.b)}">`,"Speichern"))return;
+ const a=$("nA").value.trim().slice(0,20)||"A",b=$("nB").value.trim().slice(0,20)||"B";names={a,b};
+ await put("meta","names",{n:names});render();
+};
+$("settleBtn").onclick=async()=>{
+ const {owe}=calc();if(Math.abs(owe)<0.005)return;
+ const from=owe>0?1:0,amt=Math.abs(owe);
+ if(!await ask("Ausgleichen",`<p>${esc(from?names.b:names.a)} zahlt <b>${eur(amt)}</b> an ${esc(from?names.a:names.b)}.</p><p class="muted">Danach steht ihr bei 0 €.</p>`,"Als bezahlt eintragen"))return;
+ await put("expenses",uid(),{trip,kind:"settle",amt,payer:from,date:today(),created:Date.now()});
+};
+
+/* list actions */
+$("list").onclick=async e=>{
+ const b=e.target.closest("button");if(!b)return;const x=exps.find(y=>y.id===b.dataset.id);if(!x)return;
+ if(b.dataset.a==="del"){
+  if(await ask("Eintrag löschen?",`<p>${esc(x.kind==="settle"?"Ausgleichszahlung":x.cat)} über ${eur(x.amt)} wird endgültig gelöscht.</p>`,"Löschen",true))await del("expenses",x.id);
+ }else{
+  editId=x.id;$("amount").value=String(x.amt).replace(".",",");payer=x.payer;cat=x.cat;$("note").value=x.note||"";$("date").value=x.date;$("pct").value=x.pct;
+  $("formTitle").textContent="Ausgabe bearbeiten";$("saveBtn").textContent="Änderung speichern";$("cancelEdit").style.display="block";drawForm();$("form").scrollIntoView({behavior:"smooth"});
+ }
+};
+$("filterCat").onchange=render;
+
+/* math: owe>0 means B owes A */
+function calc(){
+ const mine=exps.filter(x=>x.trip===trip);let owe=0,total=0,shA=0,shB=0;const byCat={};
+ for(const x of mine){
+  if(x.kind==="settle"){owe+=x.payer===1?-x.amt:x.amt;continue}
+  const a=x.amt*x.pct/100,b=x.amt-a;total+=x.amt;shA+=a;shB+=b;byCat[x.cat]=(byCat[x.cat]||0)+x.amt;
+  owe+=x.payer===0?b:-a;
+ }
+ return {mine,owe:Math.round(owe*100)/100,total,shA,shB,byCat};
+}
+
+function render(){
+ trips.sort((a,b)=>b.created-a.created);
+ if(!trips.find(t=>t.id===trip))trip=trips.find(t=>t.id===local.get("rk_trip"))?.id||trips[0]?.id||null;
+ $("tripSel").innerHTML=trips.length?trips.map(t=>`<option value="${esc(t.id)}"${t.id===trip?" selected":""}>${esc(t.name)}</option>`).join(""):`<option>Noch keine Reise</option>`;
+ const {mine,owe,total,shA,shB,byCat}=calc();
+ if(Math.abs(owe)<0.005){$("balBig").textContent="Alles ausgeglichen";$("balSub").textContent=total?"Niemand schuldet etwas.":(trip?"Noch keine Ausgaben":"Lege oben rechts eine Reise an.")}
+ else{$("balBig").textContent=`${owe>0?names.b:names.a} schuldet ${eur(Math.abs(owe))}`;$("balSub").textContent=`an ${owe>0?names.a:names.b}`}
+ $("settleBtn").disabled=Math.abs(owe)<0.005;$("settleBtn").style.opacity=Math.abs(owe)<0.005?.5:1;
+ $("stTotal").textContent=eur(total);$("stA").textContent=eur(shA);$("stB").textContent=eur(shB);
+ $("stAl").textContent="Anteil "+names.a;$("stBl").textContent="Anteil "+names.b;
+ const cs=CATS.filter(([c])=>byCat[c]).sort((a,b)=>byCat[b[0]]-byCat[a[0]]),max=Math.max(...cs.map(([c])=>byCat[c]),1);
+ $("bars").innerHTML=cs.length?cs.map(([c,e])=>`<div class="bar"><span><span aria-hidden="true">${e}</span> ${c}</span><div class="t"><i style="width:${byCat[c]/max*100}%"></i></div><b>${eur(byCat[c])}</b></div>`).join("")+`<div class="bar" style="border-top:1px solid var(--line);padding-top:8px"><b>Gesamt</b><span></span><b>${eur(total)}</b></div>`:`<div class="muted">Noch nichts eingetragen.</div>`;
+ const fc=$("filterCat").value||"";
+ $("filterCat").innerHTML=`<option value="">Alle Kategorien</option>`+CATS.map(([c])=>`<option${c===fc?" selected":""}>${c}</option>`).join("");
+ const shown=mine.filter(x=>!fc||x.cat===fc).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.created-a.created);
+ $("list").innerHTML=shown.map(x=>{
+  const dt=new Date(x.date+"T12:00").toLocaleDateString("de-DE",{day:"2-digit",month:"short"});
+  if(x.kind==="settle")return `<li><div class="ic" aria-hidden="true">⇄</div><div><div class="n">Ausgleich</div><div class="m">${esc(x.payer?names.b:names.a)} → ${esc(x.payer?names.a:names.b)} · ${dt}</div></div><div class="r"><b>${eur(x.amt)}</b><div class="acts"><button data-a="del" data-id="${esc(x.id)}" aria-label="Löschen">Löschen</button></div></div></li>`;
+  const e=CATS.find(c=>c[0]===x.cat)?.[1]||"📦";
+  return `<li><div class="ic" aria-hidden="true">${e}</div><div><div class="n">${esc(x.note||x.cat)}</div><div class="m">${esc(x.note?x.cat+" · ":"")}${esc(x.payer?names.b:names.a)} hat bezahlt · ${x.pct}/${100-x.pct} · ${dt}</div></div><div class="r"><b>${eur(x.amt)}</b><div class="acts"><button data-a="edit" data-id="${esc(x.id)}">Ändern</button><button data-a="del" data-id="${esc(x.id)}">Löschen</button></div></div></li>`;
+ }).join("");
+ $("emptyList").style.display=shown.length?"none":"block";
+ drawForm();
+}
+
+$("date").value=today();drawForm();render();
+
+/* Anmeldung: wer Zugriff hat, entscheiden die Firestore-Regeln */
+$("loginBtn").onclick=async()=>{
+ const p=new GoogleAuthProvider();$("loginMsg").textContent="";
+ try{await signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||""))signInWithRedirect(auth,p);else $("loginMsg").textContent="Anmeldung fehlgeschlagen: "+(e.code||"")}
+};
+let subs=[];
+onAuthStateChanged(auth,u=>{
+ subs.forEach(f=>f());subs=[];
+ $("login").hidden=!!u;
+ if(!u)return;
+ const note=s=>{$("syncNote").textContent=s.metadata.hasPendingWrites||s.metadata.fromCache?"Offline – wird synchronisiert, sobald Netz da ist.":"Synchronisiert · angemeldet als "+u.email};
+ const fail=e=>{if(e?.code==="permission-denied"){$("loginMsg").textContent=(u.email||"Dieses Konto")+" hat keinen Zugriff.";signOut(auth)}else $("syncNote").textContent="Synchronisierung gestört."};
+ subs.push(onSnapshot(collection(db,"trips"),{includeMetadataChanges:true},s=>{trips=rows(s);note(s);render()},fail));
+ subs.push(onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},s=>{exps=rows(s);note(s);render()},fail));
+ subs.push(onSnapshot(collection(db,"meta"),s=>{const n=rows(s).find(d=>d.id==="names");if(n?.n)names=n.n;render()},fail));
+});
+$("syncNote").ondblclick=()=>signOut(auth);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
