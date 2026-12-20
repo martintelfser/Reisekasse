@@ -298,6 +298,23 @@ onAuthStateChanged(auth,u=>{
 });
 $("syncNote").ondblclick=()=>signOut(auth);
 
+/* Einmal-Import über einen Link: …/#import=<base64url-JSON>; gleiche IDs, daher keine Doppelten */
+let importDone=false;
+async function tryImport(){
+ if(importDone||!location.hash.startsWith("#import="))return;importDone=true;
+ let d;try{const b=location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/");d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch{return}
+ history.replaceState(null,"",location.pathname);
+ const n=(d.expenses||[]).length;
+ if(!await ask("Daten importieren?",`<p>${(d.trips||[]).length} Reise(n) und ${n} Einträge aus der alten Version übernehmen?</p>`,"Importieren"))return;
+ try{
+  for(const t of d.trips||[])await setDoc(doc(db,"trips",String(t.id)),{name:String(t.name),created:+t.created});
+  for(const x of d.expenses||[]){const {id,...r}=x;await setDoc(doc(db,"expenses",String(id)),r)}
+  if(d.names)await setDoc(doc(db,"meta","names"),{n:d.names});
+  $("syncNote").textContent=n+" Einträge importiert.";
+ }catch(e){$("syncNote").textContent="Import fehlgeschlagen ("+(e.code||"Fehler")+"). Link erneut öffnen."}
+}
+onAuthStateChanged(auth,u=>{if(u)setTimeout(tryImport,1500)});
+
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
