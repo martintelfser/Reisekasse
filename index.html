@@ -197,7 +197,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 {
-const CATS=[["Hotel","🏨"],["Flug","✈️"],["Fähre","⛴️"],["Taxi","🚕"],["Essen","🍽️"],["Wasser","💧"],["Parkplatz","🅿️"],["Mietauto","🚗"],["Eintritt","🎟️"],["Tanken","⛽"],["Maut","🛣️"],["Sonstiges","📦"],["Zug","🚆"]];
+const CATS=[["Essen","🍽️"],["Wasser","💧"],["Flug","✈️"],["Zug","🚆"],["Fähre","⛴️"],["Taxi","🚕"],["Mietauto","🚗"],["Tanken","⛽"],["Parkplatz","🅿️"],["Maut","🛣️"],["Hotel","🏨"],["Eintritt","🎟️"],["Sonstiges","📦"]];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n||0);
