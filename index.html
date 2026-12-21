@@ -38,34 +38,34 @@ h2{font-size:20px;margin:0 0 10px;line-height:1.2}
 <style>
 header{background:var(--sea);color:#fff;padding:18px 0 22px}
 .top{display:flex;gap:8px;align-items:center}
-.top select{flex:1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;font-weight:700}
-.top select option{color:#000}
-.top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
-.bal{margin-top:16px}
-.bal .big{font-size:34px;font-weight:800;line-height:1.1}
-.bal .sub{opacity:.85;font-size:15px;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.stats div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
-.stats b{display:block;font-size:17px}
-.stats span{font-size:13px;opacity:.85}
+.tripPill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:22px;padding:0 14px;min-height:44px;position:relative}
+.tripPill svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tripPill select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#fff;font-weight:700;font-size:16px;padding:0;min-height:44px}
+.tripPill select option{color:#000}
+.ib{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.12);border:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ib svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.duo{display:flex;align-items:center;gap:6px;margin:22px 0 4px}
+.pp{width:64px;text-align:center;flex:none}.pn{font-size:13px;margin-top:5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
+.mid{flex:1;text-align:center;min-width:0}.amt{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.arr{position:relative;height:16px;margin:2px 8px}.arr i{position:absolute;left:0;right:6px;top:7px;height:2px;background:rgba(255,255,255,.45)}.arr svg{position:absolute;right:-4px;top:-2px;width:20px;height:20px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.arr.off{visibility:hidden}.lab{font-size:13px;opacity:.8}
+.sumline{text-align:center;font-size:13px;opacity:.85;margin-top:12px;font-variant-numeric:tabular-nums}
 .settle{margin-top:14px;background:var(--accent);color:var(--accentInk);border:0;width:100%;font-weight:800}
 </style>
 <header>
  <div class="wrap">
   <div class="top">
-   <select id="tripSel" aria-label="Reise wählen"></select>
-   <button id="newTripBtn" aria-label="Neue Reise">+ Reise</button>
-   <button id="setBtn" aria-label="Namen ändern">Namen</button>
+   <label class="tripPill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7H7l-2 2H2l2-4-2-4h3l2 2h4L9 3h3l4 7z"/></svg><select id="tripSel" aria-label="Reise wählen"></select><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+   <button id="newTripBtn" class="ib" aria-label="Neue Reise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button id="setBtn" class="ib" aria-label="Namen ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg></button>
   </div>
-  <div class="bal">
-   <div class="big" id="balBig">Alles ausgeglichen</div>
-   <div class="sub" id="balSub">Noch keine Ausgaben</div>
+  <div class="duo" aria-live="polite" aria-atomic="true">
+   <div class="pp"><span class="av" id="avL">A</span><div class="pn" id="nmL"></div></div>
+   <div class="mid"><div class="amt" id="balAmt">0 €</div><div class="arr" id="balArr"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="lab" id="balLab">ausgeglichen</div></div>
+   <div class="pp"><span class="av" id="avR">B</span><div class="pn" id="nmR"></div></div>
   </div>
-  <div class="stats">
-   <div><b id="stTotal">0 €</b><span>Gesamt</span></div>
-   <div><b id="stA">0 €</b><span id="stAl">Anteil A</span></div>
-   <div><b id="stB">0 €</b><span id="stBl">Anteil B</span></div>
-  </div>
+  <div class="sumline" id="balSum"></div>
   <button class="settle" id="settleBtn">Ausgleichen</button>
  </div>
 </header>
@@ -258,11 +258,14 @@ function render(){
  if(!trips.find(t=>t.id===trip))trip=trips.find(t=>t.id===local.get("rk_trip"))?.id||trips[0]?.id||null;
  $("tripSel").innerHTML=trips.length?trips.map(t=>`<option value="${esc(t.id)}"${t.id===trip?" selected":""}>${esc(t.name)}</option>`).join(""):`<option>Noch keine Reise</option>`;
  const {mine,owe,total,shA,shB,byCat}=calc();
- if(Math.abs(owe)<0.005){$("balBig").textContent="Alles ausgeglichen";$("balSub").textContent=total?"Niemand schuldet etwas.":(trip?"Noch keine Ausgaben":"Lege oben rechts eine Reise an.")}
- else{$("balBig").textContent=`${owe>0?names.b:names.a} schuldet ${eur(Math.abs(owe))}`;$("balSub").textContent=`an ${owe>0?names.a:names.b}`}
+ {const zero=Math.abs(owe)<0.005,debA=owe<0,L=zero||debA?"a":"b",R=L==="a"?"b":"a",COL={a:"#378ADD",b:"#EE7364"},ini=n=>(n||"?").trim().charAt(0).toUpperCase();
+  $("avL").textContent=ini(names[L]);$("avL").style.background=COL[L];$("nmL").textContent=names[L];
+  $("avR").textContent=ini(names[R]);$("avR").style.background=COL[R];$("nmR").textContent=names[R];
+  $("balAmt").textContent=zero?(total?"0 €":"–"):eur(Math.abs(owe));$("balArr").classList.toggle("off",zero);
+  $("balLab").textContent=zero?(total?"Alles ausgeglichen":(trip?"Noch keine Ausgaben":"Lege oben eine Reise an")):"schuldet";
+  $("balSum").textContent=total?("Gesamt "+eur(total)+" · "+(Math.abs(shA-shB)<0.005?"je "+eur(shA):names.a+" "+eur(shA)+" · "+names.b+" "+eur(shB))):"";}
  $("settleBtn").disabled=Math.abs(owe)<0.005;$("settleBtn").style.opacity=Math.abs(owe)<0.005?.5:1;
- $("stTotal").textContent=eur(total);$("stA").textContent=eur(shA);$("stB").textContent=eur(shB);
- $("stAl").textContent="Anteil "+names.a;$("stBl").textContent="Anteil "+names.b;
+ 
  const cs=CATS.filter(([c])=>byCat[c]).sort((a,b)=>byCat[b[0]]-byCat[a[0]]),max=Math.max(...cs.map(([c])=>byCat[c]),1);
  $("bars").innerHTML=cs.length?cs.map(([c,e])=>`<div class="bar"><span><span aria-hidden="true">${e}</span> ${c}</span><div class="t"><i style="width:${byCat[c]/max*100}%"></i></div><b>${eur(byCat[c])}</b></div>`).join("")+`<div class="bar" style="border-top:1px solid var(--line);padding-top:8px"><b>Gesamt</b><span></span><b>${eur(total)}</b></div>`:`<div class="muted">Noch nichts eingetragen.</div>`;
  const fc=$("filterCat").value||"";
