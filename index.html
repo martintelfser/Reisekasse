@@ -195,7 +195,15 @@ function calcVal(str){str=String(str||"").replace(/\s/g,"").replace(/€/g,"").r
  const term=()=>{let v=num();while(t[i]==="*"||t[i]==="/"){const o=t[i++],w=num();v=o==="*"?v*w:v/w}return v};
  let v=term();while(t[i]==="+"||t[i]==="-"){const o=t[i++],w=term();v=o==="+"?v+w:v-w}return i===t.length&&isFinite(v)?v:NaN}
 function calcShow(){const v=$("amount").value,has=/[-+×÷*/]/.test(v.replace(/^-/,"")),r=calcVal(v);$("calcRes").textContent=has&&!isNaN(r)?"= "+eur(r):""}
-function calcOpen(on){$("calc").hidden=!on;document.body.classList.toggle("calcOpen",on);if(!on)return;
+/* Zurück-Taste: Beim Öffnen kommt ein Verlaufseintrag dazu, "Zurück" schließt dann nur das Tastenfeld */
+let calcSkip=false;history.scrollRestoration="manual";
+if(history.state&&history.state.calc){calcSkip=true;history.back()}
+window.addEventListener("popstate",()=>{
+ if(calcSkip){calcSkip=false;if(!$("calc").hidden)history.pushState({calc:1},"");return}
+ if(!$("calc").hidden)calcOpen(false,true)});
+function calcOpen(on,viaBack){const was=!$("calc").hidden;$("calc").hidden=!on;document.body.classList.toggle("calcOpen",on);
+ if(on&&!was&&!calcSkip)history.pushState({calc:1},"");
+ if(!on){if(was){$("amount").blur();if(!viaBack&&!calcSkip){calcSkip=true;history.back()}}return}
  /* Betrag und Zwischenergebnis nur so weit wie nötig über das Tastenfeld schieben */
  const d=$("calcRes").getBoundingClientRect().bottom+8-$("calc").getBoundingClientRect().top;if(d>0)window.scrollBy(0,d)}
 $("amount").addEventListener("focus",()=>calcOpen(true));
