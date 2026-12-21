@@ -47,10 +47,10 @@ header{background:var(--sea);color:#fff;padding:18px 0 22px}
 .duo{display:flex;align-items:center;gap:6px;margin:22px 0 4px}
 .pp{width:64px;text-align:center;flex:none}.pn{font-size:13px;margin-top:5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .av{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
-.mid{flex:1;text-align:center;min-width:0}.amt{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-.arr{position:relative;height:16px;margin:2px 8px}.arr i{position:absolute;left:0;right:6px;top:7px;height:2px;background:rgba(255,255,255,.45)}.arr svg{position:absolute;right:-4px;top:-2px;width:20px;height:20px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mid{flex:1;text-align:center;min-width:0}.bamt{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.arr{position:relative;height:16px;margin:2px 12px}.arr i{position:absolute;left:0;right:2px;top:7px;height:2px;background:rgba(255,255,255,.45)}.arr svg{position:absolute;right:-4px;top:-2px;width:20px;height:20px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .arr.off{visibility:hidden}.lab{font-size:13px;opacity:.8}
-.sumline{text-align:center;font-size:13px;opacity:.85;margin-top:12px;font-variant-numeric:tabular-nums}
+.sumline{text-align:center;margin-top:14px;font-variant-numeric:tabular-nums}.sumline .tot{font-size:20px;font-weight:800}.sumline .sh{font-size:14px;opacity:.85;margin-top:2px}
 .settle{margin-top:14px;background:var(--accent);color:var(--accentInk);border:0;width:100%;font-weight:800}
 </style>
 <header>
@@ -62,7 +62,7 @@ header{background:var(--sea);color:#fff;padding:18px 0 22px}
   </div>
   <div class="duo" aria-live="polite" aria-atomic="true">
    <div class="pp"><span class="av" id="avL">A</span><div class="pn" id="nmL"></div></div>
-   <div class="mid"><div class="amt" id="balAmt">0 €</div><div class="arr" id="balArr"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="lab" id="balLab">ausgeglichen</div></div>
+   <div class="mid"><div class="bamt" id="balAmt">0 €</div><div class="arr" id="balArr"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="lab" id="balLab">ausgeglichen</div></div>
    <div class="pp"><span class="av" id="avR">B</span><div class="pn" id="nmR"></div></div>
   </div>
   <div class="sumline" id="balSum"></div>
@@ -263,7 +263,7 @@ function render(){
   $("avR").textContent=ini(names[R]);$("avR").style.background=COL[R];$("nmR").textContent=names[R];
   $("balAmt").textContent=zero?(total?"0 €":"–"):eur(Math.abs(owe));$("balArr").classList.toggle("off",zero);
   $("balLab").textContent=zero?(total?"Alles ausgeglichen":(trip?"Noch keine Ausgaben":"Lege oben eine Reise an")):"schuldet";
-  $("balSum").textContent=total?("Gesamt "+eur(total)+" · "+(Math.abs(shA-shB)<0.005?"je "+eur(shA):names.a+" "+eur(shA)+" · "+names.b+" "+eur(shB))):"";}
+  $("balSum").innerHTML=total?('<div class="tot">Gesamt: '+eur(total)+'</div><div class="sh">Anteil '+esc(names.a)+': '+eur(shA)+'</div><div class="sh">Anteil '+esc(names.b)+': '+eur(shB)+'</div>'):"";}
  $("settleBtn").disabled=Math.abs(owe)<0.005;$("settleBtn").style.opacity=Math.abs(owe)<0.005?.5:1;
  
  const cs=CATS.filter(([c])=>byCat[c]).sort((a,b)=>byCat[b[0]]-byCat[a[0]]),max=Math.max(...cs.map(([c])=>byCat[c]),1);
