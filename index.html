@@ -82,14 +82,18 @@ header{background:var(--sea);color:#fff;padding:18px 0 22px}
 .cats button{font-size:14px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:4px}
 .cats button[aria-pressed=true]{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pc{border:1px solid var(--line);border-radius:16px;padding:12px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pc{border:1px solid var(--line);border-radius:16px;padding:12px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .pc .who{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;font-size:15px;font-weight:700}
 .pc .who i{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:800;background:#0f4c81;color:#fff}
 .pc.b .who i{background:#f07167;color:#2a0d00}
 .pc .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc .eu{max-width:100%;font-size:clamp(16px,6vw,24px);font-weight:800;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pc .st{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pc .st button{width:40px;height:44px;flex:none;padding:0;border:0;background:var(--line);font-size:22px;font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pc label{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;min-height:44px;cursor:text;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pc input{flex:none;width:4ch;min-height:32px;padding:0;border:0;border-bottom:2px dashed var(--line);border-radius:0;background:none;text-align:center;font-weight:inherit;font-size:inherit}
+.pc input:focus{border-bottom:2px solid var(--accent);outline:none}
+.pc .eu{font-size:24px;font-weight:800}.pc .eu.long{font-size:18px}
+.pc .pz{gap:2px;font-size:16px}
+.pc .st{width:100%;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.pc .st button{width:38px;height:44px;flex:none;padding:0;border:0;background:var(--line);font-size:22px;font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pc .st button:disabled{opacity:.4;cursor:default}
 .half{width:100%;margin-top:8px;font-size:15px;font-weight:700}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -129,10 +133,10 @@ body.calcOpen{padding-bottom:280px}
   <div class="lbl">Aufteilung</div>
   <input type="hidden" id="pct" value="50">
   <div class="split" id="split">
-   <div class="pc a"><div class="who"><i id="sIa" aria-hidden="true"></i><span id="sNa"></span></div><div class="eu" id="sEa"></div>
-    <div class="st"><button type="button" id="sMa" data-d="-5">−</button><span id="sPa"></span><button type="button" id="sUa" data-d="5">+</button></div></div>
-   <div class="pc b"><div class="who"><i id="sIb" aria-hidden="true"></i><span id="sNb"></span></div><div class="eu" id="sEb"></div>
-    <div class="st"><button type="button" id="sMb" data-d="5">−</button><span id="sPb"></span><button type="button" id="sUb" data-d="-5">+</button></div></div>
+   <div class="pc a"><div class="who"><i id="sIa" aria-hidden="true"></i><span id="sNa"></span></div><label class="eu"><input id="sEa" data-s="a" data-u="e" inputmode="decimal" enterkeyhint="done" maxlength="10" aria-label="Betrag Person A"><span>€</span></label>
+    <div class="st"><button type="button" id="sMa" data-d="-5">−</button><label class="pz"><input id="sPa" data-s="a" data-u="p" inputmode="decimal" enterkeyhint="done" maxlength="5" aria-label="Prozent Person A"><span>%</span></label><button type="button" id="sUa" data-d="5">+</button></div></div>
+   <div class="pc b"><div class="who"><i id="sIb" aria-hidden="true"></i><span id="sNb"></span></div><label class="eu"><input id="sEb" data-s="b" data-u="e" inputmode="decimal" enterkeyhint="done" maxlength="10" aria-label="Betrag Person B"><span>€</span></label>
+    <div class="st"><button type="button" id="sMb" data-d="5">−</button><label class="pz"><input id="sPb" data-s="b" data-u="p" inputmode="decimal" enterkeyhint="done" maxlength="5" aria-label="Prozent Person B"><span>%</span></label><button type="button" id="sUb" data-d="-5">+</button></div></div>
   </div>
   <button type="button" class="half" id="half">Halb / halb teilen</button>
   <div class="err" id="err"></div>
@@ -206,7 +210,7 @@ function calcVal(str){str=String(str||"").replace(/\s/g,"").replace(/€/g,"").r
  const num=()=>{let sg=1;while(t[i]==="-"||t[i]==="+"){if(t[i]==="-")sg=-sg;i++}const v=t[i++];if(v==null||/[-+*/]/.test(v))return NaN;return sg*parseFloat(v.replace(",","."))};
  const term=()=>{let v=num();while(t[i]==="*"||t[i]==="/"){const o=t[i++],w=num();v=o==="*"?v*w:v/w}return v};
  let v=term();while(t[i]==="+"||t[i]==="-"){const o=t[i++],w=term();v=o==="+"?v+w:v-w}return i===t.length&&isFinite(v)?v:NaN}
-function calcShow(){const v=$("amount").value,has=/[-+×÷*/]/.test(v.replace(/^-/,"")),r=calcVal(v);$("calcRes").textContent=has&&!isNaN(r)?"= "+eur(r):"";pctOut()}
+function calcShow(){const v=$("amount").value,has=/[-+×÷*/]/.test(v.replace(/^-/,"")),r=calcVal(v);$("calcRes").textContent=has&&!isNaN(r)?"= "+eur(r):"";if(r>0)$("err").textContent="";pctOut()}
 /* Zurück-Taste: Beim Öffnen kommt ein Verlaufseintrag dazu, "Zurück" schließt dann nur das Tastenfeld */
 let calcSkip=false;history.scrollRestoration="manual";
 if(history.state&&history.state.calc){calcSkip=true;history.back()}
@@ -253,10 +257,16 @@ function drawForm(){
  $("cats").innerHTML=CATS.map(([c,e])=>`<button type="button" aria-pressed="${cat===c}" data-c="${c}"><span aria-hidden="true">${e}</span>${c}</button>`).join("");
  pctOut();
 }
-function pctOut(){
- const v=+$("pct").value,r=calcVal($("amount").value),amt=r>0?Math.round(r*100)/100:0,a=Math.round(amt*v)/100;
+/* Prozent dürfen krumm sein (z. B. aus einem Euro-Betrag), angezeigt wird höchstens eine Nachkommastelle */
+const pz=n=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}).format(n),
+ geld=n=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n),
+ gesamt=()=>{const r=calcVal($("amount").value);return r>0?Math.round(r*100)/100:0};
+function setF(el,t,skip){if(el!==skip)el.value=t;el.style.width=Math.max(1.6,el.value.length-.55*(el.value.match(/[.,]/g)||[]).length)+.2+"ch";if(el.dataset.u==="e")el.parentNode.classList.toggle("long",el.value.length>6)}
+function pctOut(skip){
+ const v=+$("pct").value,amt=gesamt(),a=Math.round(amt*v)/100;
  [["a",names.a,v,a],["b",names.b,100-v,amt-a]].forEach(([k,n,p,e])=>{
-  $("sI"+k).textContent=(n||"?").trim().charAt(0).toUpperCase();$("sN"+k).textContent=n;$("sE"+k).textContent=eur(e);$("sP"+k).textContent=p+" %";
+  $("sI"+k).textContent=(n||"?").trim().charAt(0).toUpperCase();$("sN"+k).textContent=n;setF($("sE"+k),geld(e),skip);setF($("sP"+k),pz(p),skip);
+  $("sE"+k).setAttribute("aria-label","Betrag "+n+" in Euro");$("sP"+k).setAttribute("aria-label","Anteil "+n+" in Prozent");
   $("sM"+k).setAttribute("aria-label",n+" 5 Prozent weniger");$("sU"+k).setAttribute("aria-label",n+" 5 Prozent mehr");
   $("sM"+k).disabled=p<=0;$("sU"+k).disabled=p>=100});
 }
@@ -264,13 +274,24 @@ $("payerSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(b){payer=+b.da
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawForm()}};
 /* Aufteilung: Tippen ändert um 5 %, Gedrückthalten zählt schnell weiter */
 let pctTimer=0,pctHeld=false;
-const pctStep=d=>{$("pct").value=Math.max(0,Math.min(100,+$("pct").value+d));pctOut()},pctStop=()=>{clearTimeout(pctTimer);pctTimer=0};
+const pctStep=d=>{const q=+$("pct").value/5;/* krumme Werte zuerst auf den nächsten 5er-Schritt */
+ $("pct").value=Math.max(0,Math.min(100,5*(d>0?Math.floor(q+1e-9)+1:Math.ceil(q-1e-9)-1)));pctOut()},pctStop=()=>{clearTimeout(pctTimer);pctTimer=0};
 $("split").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-d]");pctHeld=false;pctStop();if(!b||b.disabled)return;
  const run=()=>{pctHeld=true;pctStep(+b.dataset.d);pctTimer=b.disabled?0:setTimeout(run,90)};pctTimer=setTimeout(run,400)});
 ["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,pctStop));
 $("split").addEventListener("pointerleave",pctStop);
 $("split").addEventListener("contextmenu",e=>{if(e.target.closest("[data-d]"))e.preventDefault()});
 $("split").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(pctHeld){pctHeld=false;return}if(b)pctStep(+b.dataset.d)});
+/* Betrag oder Prozent direkt eintippen: die anderen Felder rechnen mit */
+document.querySelectorAll("#split input").forEach(el=>{
+ el.addEventListener("focus",()=>{if(el.dataset.u==="e"&&!gesamt())$("err").textContent="Bitte zuerst oben den Gesamtbetrag eingeben.";setTimeout(()=>{if(document.activeElement===el)el.select()},0)});
+ el.addEventListener("input",()=>{
+  let t=el.value.trim();if(!t.includes(",")&&/^\d*\.\d{0,2}$/.test(t))t=t.replace(".",",");
+  const n=calcVal(t),amt=gesamt(),euro=el.dataset.u==="e";
+  if(!isNaN(n)&&(!euro||amt)){const p=Math.max(0,Math.min(100,euro?n/amt*100:n));$("pct").value=el.dataset.s==="a"?p:100-p;$("err").textContent=""}
+  pctOut(el)});
+ el.addEventListener("blur",()=>pctOut());
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}})});
 $("half").onclick=()=>{$("pct").value=50;pctOut()};
 function resetForm(){editId=null;$("amount").value="";$("calcRes").textContent="";calcOpen(false);$("note").value="";$("date").value=today();$("pct").value=50;cat="Essen";payer=0;$("formTitle").textContent="Neue Ausgabe";$("saveBtn").textContent="Speichern";$("cancelEdit").style.display="none";$("err").textContent="";drawForm()}
 $("cancelEdit").onclick=resetForm;
@@ -355,7 +376,7 @@ function render(){
   const dt=new Date(x.date+"T12:00").toLocaleDateString("de-DE",{day:"2-digit",month:"short"});
   if(x.kind==="settle")return `<li><div class="ic" aria-hidden="true">⇄</div><div><div class="n">Ausgleich</div><div class="m">${esc(x.payer?names.b:names.a)} → ${esc(x.payer?names.a:names.b)} · ${dt}</div></div><div class="r"><b>${eur(x.amt)}</b><div class="acts"><button data-a="del" data-id="${esc(x.id)}" aria-label="Löschen">Löschen</button></div></div></li>`;
   const e=CATS.find(c=>c[0]===x.cat)?.[1]||"📦";
-  return `<li><div class="ic" aria-hidden="true">${e}</div><div><div class="n">${esc(x.note||x.cat)}</div><div class="m">${esc(x.note?x.cat+" · ":"")}${esc(x.payer?names.b:names.a)} hat bezahlt · ${x.pct}/${100-x.pct} · ${dt}</div></div><div class="r"><b>${eur(x.amt)}</b><div class="acts"><button data-a="edit" data-id="${esc(x.id)}">Ändern</button><button data-a="del" data-id="${esc(x.id)}">Löschen</button></div></div></li>`;
+  return `<li><div class="ic" aria-hidden="true">${e}</div><div><div class="n">${esc(x.note||x.cat)}</div><div class="m">${esc(x.note?x.cat+" · ":"")}${esc(x.payer?names.b:names.a)} hat bezahlt · ${pz(x.pct)}/${pz(100-x.pct)} · ${dt}</div></div><div class="r"><b>${eur(x.amt)}</b><div class="acts"><button data-a="edit" data-id="${esc(x.id)}">Ändern</button><button data-a="del" data-id="${esc(x.id)}">Löschen</button></div></div></li>`;
  }).join("");
  $("emptyList").style.display=shown.length?"none":"block";
  drawForm();
