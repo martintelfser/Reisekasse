@@ -1,5 +1,5 @@
 // Service Worker: hält die App-Dateien offline bereit (Netz zuerst, sonst Cache)
-const CACHE = "reisekasse-v14";
+const CACHE = "reisekasse-v15";
 const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon2-192.png", "icon2-180.png", "icon2-512.png"];
 
 self.addEventListener("install", e => {

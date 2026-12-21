@@ -78,6 +78,7 @@ header{background:var(--sea);color:#fff;padding:18px 0 22px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.cats input{font-size:15px;padding:0 10px}
 .cats button{font-size:14px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:4px}
 .cats button[aria-pressed=true]{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -121,10 +122,9 @@ body.calcOpen{padding-bottom:280px}
   <div class="lbl">Wer hat bezahlt?</div>
   <div class="seg" id="payerSeg"></div>
   <div class="lbl">Kategorie</div>
-  <div class="cats" id="cats"></div>
+  <div class="cats"><div id="cats" style="display:contents"></div><input id="date" type="date" aria-label="Datum"></div>
   <div class="row2" style="margin-top:12px;grid-template-columns:minmax(0,1fr)">
    <input id="note" placeholder="Notiz (optional)" aria-label="Notiz">
-   <input id="date" type="date" aria-label="Datum">
   </div>
   <div class="lbl">Aufteilung</div>
   <input type="hidden" id="pct" value="50">
@@ -193,7 +193,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 {
-const CATS=[["Hotel","🏨"],["Flug","✈️"],["Fähre","⛴️"],["Taxi","🚕"],["Essen","🍽️"],["Wasser","💧"],["Parkplatz","🅿️"],["Mietauto","🚗"],["Eintritt","🎟️"],["Tanken","⛽"],["Maut","🛣️"],["Sonstiges","📦"]];
+const CATS=[["Hotel","🏨"],["Flug","✈️"],["Fähre","⛴️"],["Taxi","🚕"],["Essen","🍽️"],["Wasser","💧"],["Parkplatz","🅿️"],["Mietauto","🚗"],["Eintritt","🎟️"],["Tanken","⛽"],["Maut","🛣️"],["Sonstiges","📦"],["Zug","🚆"]];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n||0);
