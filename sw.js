@@ -1,5 +1,5 @@
 // Service Worker: hält die App-Dateien offline bereit (Netz zuerst, sonst Cache)
-const CACHE = "reisekasse-v6";
+const CACHE = "reisekasse-v7";
 const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon2-192.png", "icon2-180.png", "icon2-512.png"];
 
 self.addEventListener("install", e => {
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   const sdk = url.hostname === "www.gstatic.com" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!own && !sdk) return; // Firebase-Datenverkehr nicht anfassen
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(own ? new Request(e.request, { cache: "no-cache" }) : e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return r;
     }).catch(() => caches.match(e.request))
