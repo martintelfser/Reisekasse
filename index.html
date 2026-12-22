@@ -209,7 +209,7 @@ function calcVal(str){str=String(str||"").replace(/\s/g,"").replace(/€/g,"").r
  const num=()=>{let sg=1;while(t[i]==="-"||t[i]==="+"){if(t[i]==="-")sg=-sg;i++}const v=t[i++];if(v==null||/[-+*/]/.test(v))return NaN;return sg*parseFloat(v.replace(",","."))};
  const term=()=>{let v=num();while(t[i]==="*"||t[i]==="/"){const o=t[i++],w=num();v=o==="*"?v*w:v/w}return v};
  let v=term();while(t[i]==="+"||t[i]==="-"){const o=t[i++],w=term();v=o==="+"?v+w:v-w}return i===t.length&&isFinite(v)?v:NaN}
-function calcShow(){const v=$("amount").value,has=/[-+×÷*/]/.test(v.replace(/^-/,"")),r=calcVal(v);$("calcRes").textContent=has&&!isNaN(r)?"= "+eur(r):"";if(r>0)$("err").textContent="";pctOut()}
+function calcShow(){const v=$("amount").value,has=/[-+×÷*/]/.test(v.replace(/^-/,"")),r=calcVal(v);$("calcRes").textContent=has&&!isNaN(r)?"= "+eur(r):"";if(r>0)$("err").textContent="";pctOut();calcFit()}
 /* Zurück-Taste: Beim Öffnen kommt ein Verlaufseintrag dazu, "Zurück" schließt dann nur das Tastenfeld */
 let calcSkip=false;history.scrollRestoration="manual";
 if(history.state&&history.state.calc){calcSkip=true;history.back()}
@@ -220,7 +220,8 @@ function calcOpen(on,viaBack){const was=!$("calc").hidden;$("calc").hidden=!on;d
  if(on&&!was&&!calcSkip)history.pushState({calc:1},"");
  if(!on){if(was){$("amount").blur();if(!viaBack&&!calcSkip){calcSkip=true;history.back()}}return}
  /* Betrag und Zwischenergebnis nur so weit wie nötig über das Tastenfeld schieben */
- const d=$("calcRes").getBoundingClientRect().bottom+8-$("calc").getBoundingClientRect().top;if(d>0)window.scrollBy(0,d)}
+ calcFit()}
+function calcFit(){if($("calc").hidden)return;const r=$("calcRes"),b=r.textContent?r.getBoundingClientRect().bottom:$("amount").getBoundingClientRect().bottom+30;const d=b+8-$("calc").getBoundingClientRect().top;if(d>0)window.scrollBy(0,d)}
 $("amount").addEventListener("focus",()=>calcOpen(true));
 $("amount").addEventListener("click",()=>calcOpen(true));
 /* Antippen außerhalb schließt; entscheidend ist, wo der Finger aufsetzt (beim Öffnen kann die Seite rutschen) */
