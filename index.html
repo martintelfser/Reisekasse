@@ -249,7 +249,7 @@ $("calc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else v+=k;
  el.value=v;calcShow()});
 
-let db=null,names={a:"Martin",b:"Partnerin"},trips=[],exps=[],trip=null,payer=0,cat="Essen",editId=null;
+let db=null,names={a:"Martin",b:"Partnerin"},trips=[],exps=[],trip=null,picked=false,payer=0,cat="Essen",editId=null;
 
 /* storage: Firebase Firestore (offline-fähig, synchronisiert) */
 const local={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -325,9 +325,9 @@ function ask(title,body,okText,danger){
 $("newTripBtn").onclick=async()=>{
  if(!await ask("Neue Reise",`<input id="tripName" placeholder="z. B. Azoren 2027" aria-label="Name der Reise">`,"Anlegen"))return;
  const n=$("tripName").value.trim().slice(0,40);if(!n)return;
- const id=uid();trip=id;local.set("rk_trip",id);await put("trips",id,{name:n,created:Date.now()});render();
+ const id=uid();trip=id;picked=true;await put("trips",id,{name:n,created:Date.now()});render();
 };
-$("tripSel").onchange=e=>{trip=e.target.value;local.set("rk_trip",trip);render()};
+$("tripSel").onchange=e=>{trip=e.target.value;picked=true;render()};
 $("setBtn").onclick=async()=>{
  if(!await ask("Namen",`<div class="lbl">Person A</div><input id="nA" value="${esc(names.a)}"><div class="lbl">Person B</div><input id="nB" value="${esc(names.b)}">`,"Speichern"))return;
  const a=$("nA").value.trim().slice(0,20)||"A",b=$("nB").value.trim().slice(0,20)||"B";names={a,b};
@@ -365,7 +365,8 @@ function calc(){
 
 function render(){
  trips.sort((a,b)=>b.created-a.created);
- if(!trips.find(t=>t.id===trip))trip=trips.find(t=>t.id===local.get("rk_trip"))?.id||trips[0]?.id||null;
+ /* Start immer mit der neuesten Reise; ab Auswahl, Berührung oder Serverstand bleibt die offene Reise stehen */
+ if(!picked||!trips.find(t=>t.id===trip))trip=trips[0]?.id||null;
  $("tripSel").innerHTML=trips.length?trips.map(t=>`<option value="${esc(t.id)}"${t.id===trip?" selected":""}>${esc(t.name)}</option>`).join(""):`<option>Noch keine Reise</option>`;
  const {mine,owe,total,shA,shB,byCat}=calc();
  {const zero=Math.abs(owe)<0.005,debA=owe<0,L=zero||debA?"a":"b",R=L==="a"?"b":"a",COL={a:"#2F4858",b:"#2F4858"},ini=n=>(n||"?").trim().charAt(0).toUpperCase();
@@ -398,6 +399,7 @@ $("loginBtn").onclick=async()=>{
  const p=new GoogleAuthProvider();$("loginMsg").textContent="";
  try{await signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||""))signInWithRedirect(auth,p);else $("loginMsg").textContent="Anmeldung fehlgeschlagen: "+(e.code||"")}
 };
+addEventListener("pointerdown",()=>{if(trip)picked=true},true);
 let subs=[];
 onAuthStateChanged(auth,u=>{
  subs.forEach(f=>f());subs=[];
@@ -405,7 +407,7 @@ onAuthStateChanged(auth,u=>{
  if(!u)return;
  const note=s=>{$("syncNote").textContent=s.metadata.hasPendingWrites||s.metadata.fromCache?"Offline – wird synchronisiert, sobald Netz da ist.":"Synchronisiert · angemeldet als "+u.email};
  const fail=e=>{if(e?.code==="permission-denied"){$("loginMsg").textContent=(u.email||"Dieses Konto")+" hat keinen Zugriff.";signOut(auth)}else $("syncNote").textContent="Synchronisierung gestört."};
- subs.push(onSnapshot(collection(db,"trips"),{includeMetadataChanges:true},s=>{trips=rows(s);note(s);render()},fail));
+ subs.push(onSnapshot(collection(db,"trips"),{includeMetadataChanges:true},s=>{trips=rows(s);note(s);render();if(!s.metadata.fromCache)picked=true},fail));
  subs.push(onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},s=>{exps=rows(s);note(s);render()},fail));
  subs.push(onSnapshot(collection(db,"meta"),s=>{const n=rows(s).find(d=>d.id==="names");if(n?.n)names=n.n;render()},fail));
 });
@@ -425,7 +427,7 @@ $("syncNote").ondblclick=()=>signOut(auth);
   const i=trips.findIndex(t=>t.id===trip),j=dx<0?i+1:i-1,w=innerWidth;
   if(Math.abs(dx)<70||j<0||j>=trips.length){mv(0,220);setTimeout(()=>mv(0),240);return}
   busy=true;const dir=dx<0?-1:1;mv(dir*w,180);
-  setTimeout(()=>{trip=trips[j].id;local.set("rk_trip",trip);render();mv(-dir*w);requestAnimationFrame(()=>requestAnimationFrame(()=>{mv(0,200);setTimeout(()=>{mv(0);busy=false},220)}))},190)});
+  setTimeout(()=>{trip=trips[j].id;picked=true;render();mv(-dir*w);requestAnimationFrame(()=>requestAnimationFrame(()=>{mv(0,200);setTimeout(()=>{mv(0);busy=false},220)}))},190)});
  document.addEventListener("touchcancel",()=>{if(on){on=false;mv(0,220)}})}
 /* Import: per Link …/#import=<base64url-JSON> oder per Datei; gleiche IDs, daher keine Doppelten */
 let importDone=false;
