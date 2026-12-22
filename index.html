@@ -198,7 +198,7 @@ dialog .danger{background:#c62828;color:#fff;border:0}
 import {CFG} from "./config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 {
 const CATS=[["Essen","🍽️"],["Wasser","💧"],["Flug","✈️"],["Zug","🚆"],["Fähre","⛴️"],["Taxi","🚕"],["Mietauto","🚗"],["Tanken","⛽"],["Parkplatz","🅿️"],["Maut","🛣️"],["Hotel","🏨"],["Eintritt","🎟️"],["Sonstiges","📦"]];
 const $=i=>document.getElementById(i);
@@ -249,7 +249,7 @@ $("calc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else v+=k;
  el.value=v;calcShow()});
 
-let db=null,names={a:"Martin",b:"Partnerin"},trips=[],exps=[],trip=null,picked=false,payer=0,cat="Essen",editId=null;
+let db=null,names={a:"Martin",b:"Partnerin"},trips=[],exps=[],trip=null,picked=false,expsLive=false,payer=0,cat="Essen",editId=null;
 
 /* storage: Firebase Firestore (offline-fähig, synchronisiert) */
 const local={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -408,7 +408,7 @@ onAuthStateChanged(auth,u=>{
  const note=s=>{$("syncNote").textContent=s.metadata.hasPendingWrites||s.metadata.fromCache?"Offline – wird synchronisiert, sobald Netz da ist.":"Synchronisiert · angemeldet als "+u.email};
  const fail=e=>{if(e?.code==="permission-denied"){$("loginMsg").textContent=(u.email||"Dieses Konto")+" hat keinen Zugriff.";signOut(auth)}else $("syncNote").textContent="Synchronisierung gestört."};
  subs.push(onSnapshot(collection(db,"trips"),{includeMetadataChanges:true},s=>{trips=rows(s);note(s);render();if(!s.metadata.fromCache)picked=true},fail));
- subs.push(onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},s=>{exps=rows(s);note(s);render()},fail));
+ subs.push(onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},s=>{exps=rows(s);expsLive=!s.metadata.fromCache;note(s);render()},fail));
  subs.push(onSnapshot(collection(db,"meta"),s=>{const n=rows(s).find(d=>d.id==="names");if(n?.n)names=n.n;render()},fail));
 });
 $("syncNote").ondblclick=()=>signOut(auth);
@@ -432,13 +432,22 @@ $("syncNote").ondblclick=()=>signOut(auth);
 /* Import: per Link …/#import=<base64url-JSON> oder per Datei; gleiche IDs, daher keine Doppelten */
 let importDone=false;
 async function doImport(d,again){
- const n=(d.expenses||[]).length;
- if(!await ask("Daten importieren?",`<p>${(d.trips||[]).length} Reise(n) und ${n} Einträge übernehmen?</p>`,"Importieren"))return;
+ const T=d.trips||[],X=d.expenses||[],n=X.length;
+ /* "replace": nur importierte Reisen (imp-…); deren bisherige Einträge werden durch die der Datei ersetzt */
+ const rep=(Array.isArray(d.replace)?d.replace:[]).map(String).filter(t=>t.startsWith("imp-")&&T.some(q=>String(q.id)===t));
+ if(rep.length&&!expsLive){$("syncNote").textContent="Import braucht Internet. Bitte verbinden und erneut versuchen.";return}
+ const keep=new Set(X.map(x=>String(x.id))),alt=exps.filter(x=>rep.includes(x.trip)&&!keep.has(x.id));
+ const txt=rep.length?`<p>${n} Einträge für ${T.length} Reisen übernehmen?</p><p>${esc(T.map(t=>t.name).join(", "))}</p><p><b>${alt.length} bisherige Einträge dieser Reisen werden endgültig gelöscht.</b> Andere Reisen bleiben unverändert.</p>`:`<p>${T.length} Reise(n) und ${n} Einträge übernehmen?</p>`;
+ if(!await ask(rep.length?"Einträge ersetzen?":"Daten importieren?",txt,rep.length?"Ersetzen":"Importieren",rep.length>0))return;
+ $("syncNote").textContent="Import läuft …";
+ /* erst alles Neue schreiben, dann das Alte löschen: bricht es ab, geht nichts verloren */
+ const ops=[...T.map(t=>b=>b.set(doc(db,"trips",String(t.id)),{name:String(t.name),created:+t.created})),
+  ...X.map(x=>b=>{const {id,...r}=x;b.set(doc(db,"expenses",String(id)),r)}),
+  ...(d.names?[b=>b.set(doc(db,"meta","names"),{n:d.names})]:[]),
+  ...alt.map(x=>b=>b.delete(doc(db,"expenses",x.id)))];
  try{
-  for(const t of d.trips||[])await setDoc(doc(db,"trips",String(t.id)),{name:String(t.name),created:+t.created});
-  for(const x of d.expenses||[]){const {id,...r}=x;await setDoc(doc(db,"expenses",String(id)),r)}
-  if(d.names)await setDoc(doc(db,"meta","names"),{n:d.names});
-  $("syncNote").textContent=n+" Einträge importiert.";
+  for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}
+  $("syncNote").textContent=n+" Einträge importiert"+(rep.length?", "+alt.length+" alte gelöscht.":".");
  }catch(e){$("syncNote").textContent="Import fehlgeschlagen ("+(e.code||"Fehler")+"). "+again}
 }
 async function tryImport(){
