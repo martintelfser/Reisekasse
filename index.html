@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reisekasse</title>
 <link rel="manifest" href="manifest.webmanifest?v=2">
-<meta name="theme-color" content="#0f4c81">
+<meta name="theme-color" content="#C9784A">
 <link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0c1622);--card:light-dark(#fff,#15222f);--ink:light-dark(#10202f,#e8eef5);--soft:light-dark(#5a6b7c,#9fb0c2);--line:light-dark(#dfe6ee,#24364a);--sea:light-dark(#0f4c81,#0a2f52);--accent:#ff6a3d;--accentInk:#2a0d00;--a:light-dark(#0f6fd1,#6fb1ff);--b:light-dark(#c2410c,#ffa274)}
+:root{color-scheme:light dark;--bg:light-dark(#FBF6F0,#14100c);--card:light-dark(#fff,#15222f);--ink:light-dark(#10202f,#e8eef5);--soft:light-dark(#5a6b7c,#9fb0c2);--line:light-dark(#E9E0D6,#3a2f27);--sea:light-dark(#2F4858,#2a4150);--sun:light-dark(#C9784A,#8A4B2B);--accent:#C9784A;--accentInk:#fff;--a:light-dark(#0f6fd1,#6fb1ff);--b:light-dark(#c2410c,#ffa274)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -36,9 +36,9 @@ h2{font-size:20px;margin:0 0 10px;line-height:1.2}
 <div id="login"><div><h1>Reisekasse</h1><div>Ausgaben fair teilen</div><button id="loginBtn">Mit Google anmelden</button><div id="loginMsg"></div></div></div>
 
 <style>
-header{background:var(--sea);color:#fff;padding:18px 0 22px}
+header{background:var(--sun);color:#fff;padding:18px 0 22px}
 .top{display:flex;gap:8px;align-items:center}
-.tripPill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:22px;padding:0 14px;min-height:44px;position:relative}
+.tripPill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--sea);border-radius:22px;padding:0 14px;min-height:44px;position:relative}
 .tripPill svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tripPill select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#fff;font-weight:700;font-size:16px;padding:0;min-height:44px}
 .tripPill select option{color:#000}
@@ -51,7 +51,7 @@ header{background:var(--sea);color:#fff;padding:18px 0 22px}
 .arr{position:relative;height:16px;margin:2px 12px}.arr i{position:absolute;left:0;right:2px;top:7px;height:2px;background:rgba(255,255,255,.45)}.arr svg{position:absolute;right:-4px;top:-2px;width:20px;height:20px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .arr.off{visibility:hidden}.lab{font-size:13px;opacity:.8}
 .sumline{text-align:center;margin-top:14px;font-variant-numeric:tabular-nums}.sumline .tot{font-size:20px;font-weight:800}.sumline .sh{font-size:14px;opacity:.85;margin-top:2px}
-.settle{margin-top:14px;background:var(--accent);color:var(--accentInk);border:0;width:100%;font-weight:800}
+.settle{margin-top:14px;background:var(--sea);color:#fff;border:0;width:100%;font-weight:800}
 </style>
 <header>
  <div class="wrap">
@@ -358,7 +358,7 @@ function render(){
  if(!trips.find(t=>t.id===trip))trip=trips.find(t=>t.id===local.get("rk_trip"))?.id||trips[0]?.id||null;
  $("tripSel").innerHTML=trips.length?trips.map(t=>`<option value="${esc(t.id)}"${t.id===trip?" selected":""}>${esc(t.name)}</option>`).join(""):`<option>Noch keine Reise</option>`;
  const {mine,owe,total,shA,shB,byCat}=calc();
- {const zero=Math.abs(owe)<0.005,debA=owe<0,L=zero||debA?"a":"b",R=L==="a"?"b":"a",COL={a:"#378ADD",b:"#EE7364"},ini=n=>(n||"?").trim().charAt(0).toUpperCase();
+ {const zero=Math.abs(owe)<0.005,debA=owe<0,L=zero||debA?"a":"b",R=L==="a"?"b":"a",COL={a:"#2F4858",b:"#2F4858"},ini=n=>(n||"?").trim().charAt(0).toUpperCase();
   $("avL").textContent=ini(names[L]);$("avL").style.background=COL[L];$("nmL").textContent=names[L];
   $("avR").textContent=ini(names[R]);$("avR").style.background=COL[R];$("nmR").textContent=names[R];
   $("balAmt").textContent=zero?(total?"0 €":"–"):eur(Math.abs(owe));$("balArr").classList.toggle("off",zero);
