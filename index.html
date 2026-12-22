@@ -21,6 +21,7 @@ input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
 h2{font-size:20px;margin:0 0 10px;line-height:1.2}
 .muted{color:var(--soft);font-size:14px}
+.impBtn{position:relative;display:block;width:max-content;margin:18px auto 0;padding:8px 14px;font-size:14px;color:var(--muted,#6b6b6b);border:1px solid var(--line);border-radius:999px;overflow:hidden}.impBtn input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -178,6 +179,7 @@ body.calcOpen{padding-bottom:280px}
   <ul class="list" id="list"></ul>
   <div class="muted" id="emptyList">Trag oben eure erste Ausgabe ein.</div>
  </section>
+ <label class="impBtn">Datei importieren<input type="file" id="impFile" accept=".json,application/json"></label>
  <p class="muted" id="syncNote" style="text-align:center;margin:8px 0 28px">Verbinde …</p>
 </div>
 
@@ -407,21 +409,30 @@ onAuthStateChanged(auth,u=>{
 });
 $("syncNote").ondblclick=()=>signOut(auth);
 
-/* Einmal-Import über einen Link: …/#import=<base64url-JSON>; gleiche IDs, daher keine Doppelten */
+/* Import: per Link …/#import=<base64url-JSON> oder per Datei; gleiche IDs, daher keine Doppelten */
 let importDone=false;
-async function tryImport(){
- if(importDone||!location.hash.startsWith("#import="))return;importDone=true;
- let d;try{const b=location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/");d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch{return}
- history.replaceState(null,"",location.pathname);
+async function doImport(d,again){
  const n=(d.expenses||[]).length;
- if(!await ask("Daten importieren?",`<p>${(d.trips||[]).length} Reise(n) und ${n} Einträge aus der alten Version übernehmen?</p>`,"Importieren"))return;
+ if(!await ask("Daten importieren?",`<p>${(d.trips||[]).length} Reise(n) und ${n} Einträge übernehmen?</p>`,"Importieren"))return;
  try{
   for(const t of d.trips||[])await setDoc(doc(db,"trips",String(t.id)),{name:String(t.name),created:+t.created});
   for(const x of d.expenses||[]){const {id,...r}=x;await setDoc(doc(db,"expenses",String(id)),r)}
   if(d.names)await setDoc(doc(db,"meta","names"),{n:d.names});
   $("syncNote").textContent=n+" Einträge importiert.";
- }catch(e){$("syncNote").textContent="Import fehlgeschlagen ("+(e.code||"Fehler")+"). Link erneut öffnen."}
+ }catch(e){$("syncNote").textContent="Import fehlgeschlagen ("+(e.code||"Fehler")+"). "+again}
 }
+async function tryImport(){
+ if(importDone||!location.hash.startsWith("#import="))return;importDone=true;
+ let d;try{const b=location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/");d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch{return}
+ history.replaceState(null,"",location.pathname);
+ await doImport(d,"Link erneut öffnen.");
+}
+$("impFile").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ let d;try{d=JSON.parse(await f.text())}catch{$("syncNote").textContent="Datei nicht lesbar.";return}
+ if(!db||!Array.isArray(d.trips)||!Array.isArray(d.expenses)){$("syncNote").textContent="Keine Reisekasse-Datei.";return}
+ await doImport(d,"Datei erneut wählen.");
+};
 onAuthStateChanged(auth,u=>{if(u)setTimeout(tryImport,1500)});
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
